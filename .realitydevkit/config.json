@@ -1,0 +1,5 @@
+{
+  "imageName": "ghcr.io/n64brew/realitydevkit@sha256:3c5340645be19187e2faeb7ff31a4b79e321d9318a5e469f3c42033f4e2cd192",
+  "vendorDirectory": "realitydevkit",
+  "vendorStrategy": "submodule"
+}

@@ -1,0 +1,6 @@
+# Build output (recreated by `make`)
+build/
+*.z64
+
+# macOS folder settings
+.DS_Store
