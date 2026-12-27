@@ -7,9 +7,11 @@ A level is a grid of characters seen from above, up to 255 by 255 squares.
 Lines starting with ; are comments. Short rows are padded with holes.
 
     .     a hole (nothing to stand on)
-    1-9   floor, this many blocks high
+    1-9   floor, this many blocks high. A block is half as tall as a square
+          is wide. Charlotte can jump up 3 blocks, or 1 with a quick tap.
     @     player start, on floor 1 block high (exactly one)
-    c     a crate, on floor 1 block high
+    c     a crate, on floor 1 block high. It's 2 blocks tall and you can
+          stand on it.
 
 What's in the .lvl file (every number is one byte unless noted):
     "LVL1"           4 letters, so the game can check it's really a level

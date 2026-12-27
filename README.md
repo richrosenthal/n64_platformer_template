@@ -4,8 +4,8 @@ A starting point for a 3D platformer on the Nintendo 64, written in C. Drop
 models, pictures, levels and sounds into folders, and `make` turns them into a
 ROM.
 
-So far it shows Charlotte the cat and a crate, both turning slowly. Movement,
-levels and sound come next.
+So far you can run and jump around a small level as Charlotte the cat. An enemy
+and sound come next.
 
 ## Setup (Mac)
 
@@ -44,6 +44,27 @@ make run    # builds, then opens it in Ares
 make clean  # deletes everything that was built
 ```
 
+## Controls
+
+| Button | What it does |
+|--------|--------------|
+| Stick | Run. Push it gently to go slower. |
+| A | Jump. Hold it to jump higher. |
+| C-left, C-right | Turn the camera around Charlotte. |
+| C-up, C-down | Tilt the camera up and down. |
+
+If you fall off, you go back to the start.
+
+Ares doesn't have any keys set up at first. Choose **Settings > Input...**, then
+pick **Virtual Gamepads** in the list. Select a row, click **Assign**, and press
+the key or controller button you want:
+
+| Ares calls it | On the N64 |
+|---------------|------------|
+| L-Up, L-Down, L-Left, L-Right | Stick |
+| A (South) | A |
+| R-Up, R-Down, R-Left, R-Right | C buttons |
+
 ## Layout
 
 | Path | What it is |
@@ -75,6 +96,9 @@ Put a file in its folder and run `make`. The game opens the converted copy:
 - Pictures: each side 8, 16, 32 or 64 pixels. A 64 x 64 picture needs 16 colors
   or fewer and `.ci4` in its name, like `charlotte_face.ci4.png`.
 - If you delete or rename a file, run `make clean` so the old copy goes too.
+
+Want to change how the game plays? [docs/how-it-works.md](docs/how-it-works.md)
+is a tour of the code.
 
 New to Blender? Start with
 [docs/blender-crate-lesson.md](docs/blender-crate-lesson.md).
