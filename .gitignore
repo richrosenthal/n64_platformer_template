@@ -2,5 +2,8 @@
 build/
 *.z64
 
+# Blender's automatic backups
+*.blend1
+
 # macOS folder settings
 .DS_Store
