@@ -12,14 +12,20 @@ Lines starting with ; are comments. Short rows are padded with holes.
     @     player start, on floor 1 block high (exactly one)
     c     a crate, on floor 1 block high. It's 2 blocks tall and you can
           stand on it.
+    s     a crate with Shere Khan sitting on it (one at most)
+    t     a Chuchu treat, floating over the floor. The floor under it is as
+          high as the square to its left, so 5t5 is a flat floor 5 high.
 
 What's in the .lvl file (every number is one byte unless noted):
-    "LVL1"           4 letters, so the game can check it's really a level
+    "LVL2"           4 letters, so the game can check it's really a level
     width, depth     size of the grid, in squares
     start x, start z the player's square
-    crate count      2 bytes, big-endian (the N64's byte order)
+    cat x, cat z     Shere Khan's square, or 255, 255 if he isn't here
+    crate count      his crate counts too
+    treat count
     heights          width x depth numbers, row by row. 0 is a hole
     crates           x, z for each crate
+    treats           x, z for each treat
 """
 import os
 import struct
@@ -44,7 +50,7 @@ def convert(src, dst):
     if width > 255 or depth > 255:
         fail(f"{src}: {width} x {depth} squares, the most is 255 x 255")
 
-    heights, crates, start = bytearray(), [], None
+    heights, crates, treats, start, cat = bytearray(), [], [], None, None
     for z, row in enumerate(rows):
         for x, ch in enumerate(row.ljust(width, ".")):
             if ch == ".":
@@ -59,13 +65,29 @@ def convert(src, dst):
             elif ch == "c":
                 crates.append((x, z))
                 heights.append(1)
+            elif ch == "s":
+                if cat:
+                    fail(f"{src}: more than one Shere Khan (s)")
+                cat = (x, z)
+                crates.append((x, z))
+                heights.append(1)
+            elif ch == "t":
+                left = heights[-1] if x > 0 else 0
+                if left == 0:
+                    fail(f"{src}: the treat (t) at map row {z + 1}, column {x + 1} "
+                         "needs a floor to its left")
+                treats.append((x, z))
+                heights.append(left)
             else:
                 fail(f"{src}: unknown character '{ch}' at map row {z + 1}, column {x + 1}")
     if not start:
         fail(f"{src}: no player start (@)")
 
-    out = b"LVL1" + struct.pack(">BBBBH", width, depth, *start, len(crates))
-    out += bytes(heights) + b"".join(bytes(crate) for crate in crates)
+    if len(crates) > 255 or len(treats) > 255:
+        fail(f"{src}: the most crates or treats is 255")
+
+    out = b"LVL2" + bytes([width, depth, *start, *(cat or (255, 255)), len(crates), len(treats)])
+    out += bytes(heights) + b"".join(bytes(spot) for spot in crates + treats)
     os.makedirs(os.path.dirname(dst) or ".", exist_ok=True)
     with open(dst, "wb") as f:
         f.write(out)

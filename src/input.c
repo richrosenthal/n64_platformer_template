@@ -16,6 +16,7 @@ Input input_read(void)
   Input input = {
     .jump_pressed = pressed.a,
     .jump_held    = pad.btn.a,
+    .talk_pressed = pressed.b,
     .camera_turn  = pad.btn.c_right - pad.btn.c_left,
     .camera_tilt  = pad.btn.c_up - pad.btn.c_down,
   };

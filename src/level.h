@@ -11,5 +11,9 @@ void level_draw(void);
 // The height of whatever is solid at this spot: the floor, or a crate's lid.
 float level_height_at(float x, float z);
 
-// Where the player starts.
-fm_vec3_t level_start(void);
+// Where things in the level file are.
+fm_vec3_t level_start(void);         // Where the player starts.
+bool level_has_cat(void);            // Is Shere Khan in this level?
+fm_vec3_t level_cat(void);           // The lid of the crate he sits on.
+int level_treat_count(void);
+fm_vec3_t level_treat(int number);   // The floor under a treat. The first is 0.

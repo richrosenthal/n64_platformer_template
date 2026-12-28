@@ -8,9 +8,11 @@ else is called from there.
 The game does the same few things 60 times a second:
 
 1. `input_read()` asks the controller what's pressed.
-2. `player_update()` moves Charlotte.
-3. `camera_update()` follows her.
-4. `level_draw()` and `player_draw()` draw everything.
+2. `npc_update()` checks if she's talking to Shere Khan.
+3. `player_update()` moves Charlotte.
+4. `camera_update()` follows her.
+5. `treats_update()` spins the treats, and checks if she grabbed one.
+6. The `_draw()` functions draw everything, with the words on top.
 
 ## The files
 
@@ -23,6 +25,9 @@ which does the work.
 | `game.h` | Sizes that every file shares. |
 | `input` | Turns the controller into simple wishes, like "jump". |
 | `player` | Charlotte: running, jumping, landing, and which clip to play. |
+| `npc` | Shere Khan: sitting, talking, and what he says. |
+| `treats` | The Chuchu treats: floating, spinning, and being grabbed. |
+| `hud` | Words on the screen: the count, "B: Talk" and the speech box. |
 | `camera` | Follows behind her. The C buttons move it. |
 | `level` | Loads the level, builds its shape, and knows how high the ground is. |
 | `collision` | Stops things from going through walls and floors. |
@@ -80,6 +85,31 @@ Tiny3D has two rules for skeletons:
 - Don't move, turn or resize the skeleton object itself, only its bones.
 
 The still model, `charlotte_standing`, is there too if you ever want it back.
+
+## Shere Khan
+
+He came as a still, sitting model. `shere_khan_animated.blend` adds a skeleton
+with the same 7 bone names as Charlotte's, moved to fit his pose. An action finds
+its bones by name, so her `Idle` works on him without any changes.
+
+- **Where he sits:** the `s` in the level file. It makes a crate with him on it.
+- **What he says:** `npc_draw_words()` in `npc.c`. It picks the words by how many
+  treats she has.
+- **How near she has to be:** `TALK_DISTANCE`, at the top of `npc.c`.
+
+While he talks, `main.c` swaps the controller for an empty one, so Charlotte
+stands still.
+
+## The treats
+
+Each `t` in the level file is one treat, so you can move, add or remove them
+there. The game counts them for you, and Shere Khan asks for that many.
+
+A treat doesn't have a clip. `treats.c` turns it a little each frame, and uses
+`sin()`, which swings smoothly between -1 and 1, to float it up and down. To
+check for a grab, it measures how far the treat is from Charlotte's chest.
+
+They stay found if she falls off. They come back when you restart the game.
 
 ## Things to know
 

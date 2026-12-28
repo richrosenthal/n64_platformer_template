@@ -4,8 +4,9 @@ A starting point for a 3D platformer on the Nintendo 64, written in C. Drop
 models, pictures, levels and sounds into folders, and `make` turns them into a
 ROM.
 
-So far you can run and jump around a small level as Charlotte the cat. An enemy
-and sound come next.
+So far you can run and jump around a small level as Charlotte the cat, talk to
+Shere Khan, and collect the 5 Chuchu treats he asks for. An enemy and sound come
+next.
 
 ## Setup (Mac)
 
@@ -50,6 +51,7 @@ make clean  # deletes everything that was built
 |--------|--------------|
 | Stick | Run. Push it gently to go slower. |
 | A | Jump. Hold it to jump higher. |
+| B | Talk to Shere Khan when you're near him. Press it again to close. |
 | C-left, C-right | Turn the camera around Charlotte. |
 | C-up, C-down | Tilt the camera up and down. |
 
@@ -63,6 +65,7 @@ the key or controller button you want:
 |---------------|------------|
 | L-Up, L-Down, L-Left, L-Right | Stick |
 | A (South) | A |
+| X (West) | B |
 | R-Up, R-Down, R-Left, R-Right | C buttons |
 
 ## Layout
@@ -94,7 +97,8 @@ Put a file in its folder and run `make`. The game opens the converted copy:
 
 - Use lowercase names with no spaces.
 - Pictures: each side 8, 16, 32 or 64 pixels. A 64 x 64 picture needs 16 colors
-  or fewer and `.ci4` in its name, like `charlotte_face.ci4.png`.
+  or fewer and `.ci4` in its name, like `charlotte_face.ci4.png`. So does a
+  128 x 32 one, like `chuchu.ci4.png`.
 - If you delete or rename a file, run `make clean` so the old copy goes too.
 
 Want to change how the game plays? [docs/how-it-works.md](docs/how-it-works.md)

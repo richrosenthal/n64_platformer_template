@@ -7,6 +7,7 @@
 #include "model.h"
 
 #define CRATE_BLOCKS   2     // A crate is this many blocks tall.
+#define CAT_BLOCKS     2     // And so is Shere Khan, sitting down.
 #define ISLAND_BOTTOM -2     // Cliffs next to a hole go down to here, in blocks.
 #define MAX_QUADS   2048     // The most flat pieces a level can be built from.
 #define MAX_CRATES    32
@@ -17,15 +18,17 @@
 
 // The start of a .lvl file.
 typedef struct {
-  char name[4];              // "LVL1"
+  char name[4];              // "LVL2"
   uint8_t width, depth;      // In squares.
   uint8_t start_x, start_z;
-  uint16_t crate_count;
-  uint8_t heights[];         // width x depth numbers, then the crates.
+  uint8_t cat_x, cat_z;      // Shere Khan. 255 means he isn't in this level.
+  uint8_t crate_count;
+  uint8_t treat_count;
+  uint8_t heights[];         // width x depth numbers, then crates, then treats.
 } LevelFile;
 
 static LevelFile *level;
-static uint8_t *solid;       // Like level->heights, but with crates added on.
+static uint8_t *solid;       // Like level->heights, but with crates and Shere Khan added on.
 
 static T3DVertPacked *verts; // 4 corners for each quad, stored 2 at a time.
 static int quad_count;
@@ -62,6 +65,30 @@ static fm_vec3_t square_middle(int x, int z)
 fm_vec3_t level_start(void)
 {
   return square_middle(level->start_x, level->start_z);
+}
+
+bool level_has_cat(void)
+{
+  return level->cat_x != 255;
+}
+
+fm_vec3_t level_cat(void)
+{
+  fm_vec3_t spot = square_middle(level->cat_x, level->cat_z);
+  spot.y += CRATE_BLOCKS * BLOCK_HEIGHT;
+  return spot;
+}
+
+int level_treat_count(void)
+{
+  return level->treat_count;
+}
+
+fm_vec3_t level_treat(int number)
+{
+  // The treats come after the heights and the crates. Each is 2 bytes: x, z.
+  const uint8_t *treats = level->heights + level->width * level->depth + level->crate_count * 2;
+  return square_middle(treats[number * 2], treats[number * 2 + 1]);
 }
 
 // ---- Building the shape of the level ----
@@ -185,7 +212,7 @@ void level_load(const char *path)
 {
   int size;
   level = asset_load(path, &size);
-  assertf(memcmp(level->name, "LVL1", 4) == 0, "%s isn't a level file", path);
+  assertf(memcmp(level->name, "LVL2", 4) == 0, "%s isn't a level file", path);
   assertf(level->crate_count <= MAX_CRATES, "Too many crates: raise MAX_CRATES in level.c");
 
   // Each crate makes its square taller, so you can stand on it, and can't
@@ -200,6 +227,11 @@ void level_load(const char *path)
     crate_models[i] = (i == 0) ? model_create("rom:/models/crate.t3dm", 1.0f)
                                : model_copy(&crate_models[0]);
     crate_models[i].position = square_middle(x, z);
+  }
+
+  // Shere Khan is solid too, so you can't jump onto his crate and into him.
+  if (level_has_cat()) {
+    solid[level->cat_z * level->width + level->cat_x] += CAT_BLOCKS;
   }
 
   // The graphics chip reads the corners directly, so they need "uncached"
